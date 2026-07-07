@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="format-detection" content="telephone=no">
+  <title>月光岛小屋日记</title>
+  <style>
+    /* ===== 基础重置 ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif; }
+
+    body {
+      background: #f4f0fb;
+      background-image:
+        radial-gradient(ellipse at 18% 12%, rgba(255,210,225,0.50) 0%, transparent 44%),
+        radial-gradient(ellipse at 82%  9%, rgba(180,205,255,0.45) 0%, transparent 38%),
+        radial-gradient(ellipse at 50% 62%, rgba(210,192,255,0.38) 0%, transparent 52%),
+        radial-gradient(ellipse at  8% 88%, rgba(185,230,255,0.38) 0%, transparent 44%),
+        radial-gradient(ellipse at 92% 82%, rgba(255,212,232,0.32) 0%, transparent 38%),
+        linear-gradient(160deg, #fef7ff 0%, #eef5ff 38%, #fff2f8 68%, #f4f0fb 100%);
+      min-height: 100vh;
+      color: #3a2f60;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* ===== 固定背景装饰 ===== */
+    .deco-bg {
+      position: fixed; pointer-events: none; z-index: 0;
+      opacity: 0.13; user-select: none; will-change: transform;
+    }
+    .deco-bg-1 { top:  5%; left:  4%; font-size: 20px; animation: flt1  7s ease-in-out infinite; }
+    .deco-bg-2 { top: 11%; right: 6%; font-size: 14px; animation: flt2  9s ease-in-out infinite; }
+    .deco-bg-3 { top: 42%; left:  2%; font-size: 13px; animation: flt1 11s ease-in-out infinite 1s; }
+    .deco-bg-4 { bottom: 26%; right: 3%; font-size: 18px; animation: flt2 8s ease-in-out infinite 2s; }
+    .deco-bg-5 { bottom: 11%; left: 7%; font-size: 14px; animation: flt1 10s ease-in-out infinite 0.5s; }
+    .deco-bg-6 { top: 68%; right: 8%; font-size: 13px; animation: flt2 12s ease-in-out infinite 1.5s; }
+    @keyframes flt1 { 0%,100%{transform:translateY(0) rotate(0deg);}  50%{transform:translateY(-9px) rotate(5deg);} }
+    @keyframes flt2 { 0%,100%{transform:translateY(0) rotate(0deg);}  50%{transform:translateY(-6px) rotate(-4deg);} }
+
+    /* ===== 页面容器 ===== */
+    .page {
+      display: none; min-height: 100vh; width: 100%;
+      max-width: 460px; margin: 0 auto;
+      padding: 26px 17px 54px; position: relative; z-index: 1;
+    }
+    .page.active { display: flex; flex-direction: column; animation: fadeUp 0.4s ease forwards; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(14px);} to{opacity:1;transform:translateY(0);} }
+
+    /* ===== 卡片 ===== */
+    .card {
+      background: rgba(255,255,255,0.84);
+      border: 1px solid rgba(200,185,240,0.32);
+      border-radius: 22px; padding: 20px 18px;
+      box-shadow: 0 4px 22px rgba(155,125,215,0.10), 0 1px 5px rgba(155,125,215,0.07);
+      will-change: transform, opacity;
+    }
+    .card-sm { border-radius: 16px; padding: 14px 16px; }
+
+    /* ===== 通用文字 ===== */
+    .lbl-xs  { font-size: 11px; color: rgba(135,105,195,0.62); letter-spacing: 0.08em; font-weight: 500; }
+    .lbl-sm  { font-size: 12px; font-weight: 600; color: rgba(120,90,185,0.75); }
+    .title-lg{ font-size: 26px; font-weight: 800; color: #4a2f8a; line-height: 1.25; }
+    .title-md{ font-size: 18px; font-weight: 700; color: #4a3878; line-height: 1.35; }
+    .body-md { font-size: 14px; color: #4a3878; line-height: 1.78; }
+    .body-sm { font-size: 13px; color: rgba(80,55,140,0.78); line-height: 1.70; }
+    .muted   { font-size: 12px; color: rgba(130,108,178,0.52); line-height: 1.65; }
+
+    /* ===== 按钮 ===== */
+    .btn-primary {
+      display: block; width: 100%; padding: 15px 18px;
+      background: linear-gradient(135deg, #8b5cf6 0%, #c084fc 55%, #e879a8 100%);
+      border: none; border-radius: 50px; color: #fff;
+      font-size: 15px; font-weight: 700; letter-spacing: 0.06em;
+      cursor: pointer; text-align: center; position: relative; overflow: hidden;
+      box-shadow: 0 7px 26px rgba(139,92,246,0.36), 0 2px 7px rgba(200,100,180,0.20);
+      transition: transform 0.14s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.14s ease, opacity 0.12s ease;
+      -webkit-appearance: none; appearance: none; will-change: transform;
+    }
+    .btn-primary::after {
+      content:''; position:absolute; inset:0;
+      background: linear-gradient(180deg,rgba(255,255,255,0.17) 0%,transparent 60%);
+      border-radius:50px; pointer-events:none;
+    }
+    .btn-primary:active { transform: scale(0.95) translateY(1px); opacity: 0.91; box-shadow: 0 3px 10px rgba(139,92,246,0.26); }
+
+    .btn-secondary {
+      display: block; width: 100%; padding: 13px 18px;
+      background: rgba(255,255,255,0.68); border: 1.5px solid rgba(178,148,238,0.38);
+      border-radius: 50px; color: #7c5cbf; font-size: 14px; font-weight: 600;
+      cursor: pointer; text-align: center;
+      box-shadow: 0 2px 9px rgba(155,125,215,0.11);
+      transition: transform 0.14s cubic-bezier(0.34,1.56,0.64,1), background 0.15s ease;
+      -webkit-appearance: none; appearance: none;
+    }
+    .btn-secondary:active { transform: scale(0.96); background: rgba(238,228,255,0.85); }
+
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 7px 13px;
+      background: rgba(255,255,255,0.55); border: 1px solid rgba(178,148,238,0.26);
+      border-radius: 18px; color: rgba(118,88,175,0.72); font-size: 12px; font-weight: 500;
+      cursor: pointer;
+      transition: background 0.14s ease, transform 0.12s ease;
+      -webkit-appearance: none; appearance: none;
+      box-shadow: 0 1px 5px rgba(155,125,215,0.07);
+    }
+    .btn-ghost:active { transform: scale(0.96); background: rgba(228,218,255,0.72); }
+    .btn-ghost:disabled { opacity: 0.30; cursor: default; pointer-events: none; }
+
+    /* ===== 间距 ===== */
+    .mt-4{margin-top:4px;} .mt-6{margin-top:6px;} .mt-8{margin-top:8px;}
+    .mt-10{margin-top:10px;} .mt-12{margin-top:12px;} .mt-16{margin-top:16px;}
+    .mt-20{margin-top:20px;} .mt-24{margin-top:24px;} .mt-auto{margin-top:auto;}
+    .mb-6{margin-bottom:6px;} .mb-10{margin-bottom:10px;}
+
+    /* ===== 开场页 ===== */
+    #page-intro { justify-content:center; align-items:center; text-align:center; padding-top:56px; padding-bottom:56px; }
+
+    .intro-badge {
+      display:inline-block; font-size:11px; letter-spacing:0.18em;
+      color:rgba(138,98,198,0.72); background:rgba(200,175,255,0.17);
+      border:1px solid rgba(178,148,238,0.27); border-radius:20px; padding:4px 13px;
+      margin-bottom:22px;
+    }
+    .intro-scene {
+      position:relative; width:200px; height:160px; margin:0 auto 20px;
+      display:flex; align-items:flex-end; justify-content:center;
+    }
+    /* 小屋场景 CSS 画 */
+    .scene-sky {
+      position:absolute; top:0; left:0; right:0; height:100px;
+      background: linear-gradient(180deg, #c8d8ff 0%, #e8d8ff 60%, #ffe0f0 100%);
+      border-radius:16px 16px 0 0;
+      overflow:hidden;
+    }
+    .scene-moon-emoji { position:absolute; top:10px; right:22px; font-size:26px; animation:moonBob 5s ease-in-out infinite; }
+    .scene-star-1 { position:absolute; top:16px; left:18px; font-size:12px; opacity:0.7; animation:starTwinkle 3s ease-in-out infinite; }
+    .scene-star-2 { position:absolute; top:28px; left:55px; font-size:10px; opacity:0.55; animation:starTwinkle 4s ease-in-out infinite 1s; }
+    .scene-star-3 { position:absolute; top:14px; right:56px; font-size:9px; opacity:0.6; animation:starTwinkle 3.5s ease-in-out infinite 0.5s; }
+    .scene-ground {
+      position:absolute; bottom:0; left:0; right:0; height:60px;
+      background: linear-gradient(180deg, #b8e8c8 0%, #98d4a8 100%);
+      border-radius:0 0 16px 16px;
+    }
+    .scene-house-wrap { position:relative; z-index:2; margin-bottom:4px; }
+    .scene-house-emoji { font-size:54px; display:block; filter:drop-shadow(0 4px 12px rgba(120,80,200,0.22)); transition: all 0.6s ease; }
+    .scene-wave { position:absolute; bottom:0; left:0; right:0; text-align:center; font-size:20px; opacity:0.55; animation:waveRock 3.5s ease-in-out infinite; }
+
+    @keyframes moonBob { 0%,100%{transform:translateY(0) rotate(-3deg);} 50%{transform:translateY(-7px) rotate(3deg);} }
+    @keyframes starTwinkle { 0%,100%{opacity:0.3;} 50%{opacity:0.9;} }
+    @keyframes waveRock { 0%,100%{transform:rotate(-3deg);} 50%{transform:rotate(3deg);} }
+
+    .intro-title-main {
+      font-size:28px; font-weight:800;
+      background: linear-gradient(135deg,#7c3aed 0%,#c084fc 50%,#e879a8 100%);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+      line-height:1.22; margin-bottom:12px;
+    }
+    .intro-subtitle { font-size:13px; color:rgba(100,78,158,0.70); line-height:1.82; margin-bottom:36px; max-width:260px; }
+
+    /* ===== 昵称页 ===== */
+    #page-nickname { padding-top:44px; }
+    .nickname-hero { text-align:center; margin-bottom:30px; }
+    .nickname-icon { font-size:48px; display:block; margin-bottom:12px; animation:islandPop 3.8s ease-in-out infinite; }
+    @keyframes islandPop { 0%,100%{transform:scale(1) translateY(0);} 50%{transform:scale(1.055) translateY(-4px);} }
+    .input-nickname {
+      width:100%; padding:14px 17px;
+      background:rgba(255,255,255,0.84); border:1.5px solid rgba(178,152,234,0.36);
+      border-radius:14px; color:#3a2f6a; font-size:16px; font-family:inherit;
+      outline:none; -webkit-appearance:none; appearance:none;
+      box-shadow:0 2px 11px rgba(155,125,215,0.09);
+      transition:border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-nickname:focus { border-color:rgba(148,98,238,0.58); box-shadow:0 2px 15px rgba(148,98,238,0.17); }
+    .input-nickname::placeholder { color:rgba(158,138,208,0.42); }
+
+    /* ===== 答题页 ===== */
+    #page-quiz { padding-top:14px; }
+
+    /* 进度区 */
+    .progress-area { margin-bottom:12px; }
+    .progress-meta { display:flex; justify-content:space-between; align-items:center; margin-bottom:7px; }
+    .progress-label { font-size:12px; font-weight:600; color:rgba(118,88,178,0.74); }
+    .fragment-pill {
+      font-size:11px; color:rgba(158,108,208,0.72);
+      background:rgba(200,175,255,0.17); border:1px solid rgba(178,148,238,0.22);
+      border-radius:20px; padding:3px 10px; display:inline-block;
+      will-change:transform;
+    }
+    .progress-track { width:100%; height:5px; background:rgba(178,152,228,0.17); border-radius:5px; overflow:hidden; }
+    .progress-fill  { height:100%; background:linear-gradient(90deg,#a78bfa,#e879a8); border-radius:5px; transition:width 350ms ease; }
+
+    /* 修复进度条 */
+    .repair-track-wrap { margin-top:5px; }
+    .repair-meta { display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; }
+    .repair-label { font-size:11px; color:rgba(120,90,170,0.62); }
+    .repair-val   { font-size:11px; font-weight:700; color:#8b5cf6; transition:color 0.3s; }
+    .repair-track { width:100%; height:4px; background:rgba(178,152,228,0.14); border-radius:4px; overflow:hidden; }
+    .repair-fill  { height:100%; background:linear-gradient(90deg,#6ee7b7,#34d399); border-radius:4px; transition:width 400ms cubic-bezier(0.34,1.2,0.64,1); }
+
+    /* 返回按钮行 */
+    .quiz-nav-row { display:flex; align-items:center; margin-bottom:10px; min-height:34px; }
+
+    /* 小屋场景卡片 */
+    .scene-card {
+      background:rgba(255,255,255,0.80); border:1px solid rgba(200,185,240,0.30);
+      border-radius:20px; padding:16px; margin-bottom:10px;
+      box-shadow:0 3px 18px rgba(155,125,215,0.08);
+      text-align:center; overflow:hidden; will-change:transform;
+    }
+    .scene-card-inner { position:relative; height:88px; display:flex; align-items:flex-end; justify-content:center; }
+    .scene-card-sky {
+      position:absolute; top:0; left:0; right:0; bottom:36px;
+      border-radius:12px 12px 0 0;
+      transition: background 0.8s ease;
+    }
+    .scene-card-ground { position:absolute; bottom:0; left:0; right:0; height:36px; border-radius:0 0 12px 12px; transition:background 0.8s ease; }
+    .scene-card-house { font-size:42px; position:relative; z-index:2; transition:all 0.5s ease; filter:drop-shadow(0 3px 8px rgba(100,60,180,0.18)); }
+    .scene-card-deco { position:absolute; right:18px; top:4px; font-size:16px; opacity:0.65; animation:moonBob 5s ease-in-out infinite; }
+    .scene-card-status { font-size:11px; color:rgba(100,75,160,0.65); margin-top:7px; font-weight:500; letter-spacing:0.03em; transition:all 0.4s ease; }
+
+    /* 修复完成确认气泡 */
+    .repair-confirm {
+      display:none; margin-top:8px; padding:9px 14px;
+      background:linear-gradient(135deg,rgba(110,231,183,0.25),rgba(167,243,208,0.20));
+      border:1px solid rgba(52,211,153,0.30); border-radius:14px;
+      font-size:12px; color:#065f46; text-align:center; line-height:1.6;
+    }
+    .repair-confirm.show { display:block; animation:fadeUp 0.3s ease forwards; }
+
+    /* 对话卡片 */
+    .dialog-card {
+      background:rgba(255,255,255,0.82); border:1px solid rgba(200,185,240,0.30);
+      border-radius:20px; padding:16px 18px; margin-bottom:10px;
+      box-shadow:0 3px 18px rgba(155,125,215,0.08);
+      will-change:transform,opacity;
+    }
+    .chapter-pill {
+      display:inline-flex; align-items:center; gap:4px;
+      font-size:11px; font-weight:600; color:rgba(138,98,198,0.80);
+      background:linear-gradient(135deg,rgba(200,175,255,0.22),rgba(238,198,238,0.18));
+      border:1px solid rgba(178,148,238,0.27); border-radius:18px;
+      padding:3px 11px; margin-bottom:10px; letter-spacing:0.04em;
+    }
+
+    /* 对话框 */
+    .dialog-bubble {
+      display:flex; gap:9px; align-items:flex-start; margin-bottom:8px;
+    }
+    .dialog-avatar {
+      width:32px; height:32px; border-radius:50%; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      font-size:17px; background:rgba(200,180,255,0.22);
+      border:1px solid rgba(180,155,235,0.28);
+    }
+    .dialog-body { flex:1; }
+    .dialog-name { font-size:10px; font-weight:700; color:rgba(130,95,195,0.72); margin-bottom:3px; letter-spacing:0.05em; }
+    .dialog-text {
+      font-size:13px; color:#4a3870; line-height:1.68;
+      background:rgba(245,240,255,0.60); border-radius:0 12px 12px 12px;
+      padding:8px 11px; display:inline-block;
+    }
+    /* 打字机光标 */
+    .typing-cursor { display:inline-block; width:2px; height:12px; background:#a78bfa; margin-left:1px; vertical-align:middle; animation:blink 0.7s step-end infinite; }
+    @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0;} }
+
+    .dialog-player { flex-direction:row-reverse; }
+    .dialog-player .dialog-text { border-radius:12px 0 12px 12px; background:rgba(240,245,255,0.58); }
+    .dialog-player .dialog-name  { text-align:right; }
+
+    /* 旁白 */
+    .narration {
+      font-size:13px; color:rgba(90,65,140,0.72); line-height:1.72;
+      font-style:italic; text-align:center; margin-top:4px;
+      padding:8px 6px;
+    }
+
+    /* 旁白气泡 */
+    .narrator-bubble {
+      display:none; margin-top:10px; padding:11px 15px;
+      background:linear-gradient(135deg,rgba(230,215,255,0.62),rgba(255,220,240,0.48));
+      border:1px solid rgba(198,168,248,0.33); border-radius:15px;
+      font-size:13px; color:#6b4a9a; line-height:1.68; text-align:center;
+    }
+    .narrator-bubble.show { display:block; animation:bubbleIn 0.32s cubic-bezier(0.22,1,0.36,1) forwards; }
+    @keyframes bubbleIn { from{opacity:0;transform:translateY(6px) scale(0.97);} to{opacity:1;transform:translateY(0) scale(1);} }
+
+    /* 选项 */
+    .options-list { margin-top:10px; display:flex; flex-direction:column; gap:9px; }
+    .option-btn {
+      display:flex; align-items:center; gap:10px; width:100%; padding:13px 15px;
+      background:rgba(255,255,255,0.75); border:1.5px solid rgba(198,178,238,0.30);
+      border-radius:16px; color:#4a3070; font-size:13.5px; font-family:inherit;
+      text-align:left; cursor:pointer; line-height:1.52;
+      box-shadow:0 2px 9px rgba(155,125,215,0.07);
+      transition:transform 0.14s cubic-bezier(0.34,1.56,0.64,1), background 0.14s ease, border-color 0.14s ease;
+      -webkit-appearance:none; appearance:none; font-weight:500; will-change:transform;
+    }
+    .option-btn:disabled { cursor:default; }
+    .option-letter {
+      display:inline-flex; align-items:center; justify-content:center;
+      min-width:26px; height:26px; flex-shrink:0;
+      background:linear-gradient(135deg,rgba(178,148,255,0.24),rgba(238,178,228,0.20));
+      border:1px solid rgba(178,148,238,0.30); border-radius:7px;
+      font-size:11px; font-weight:700; color:#8b5cf6;
+    }
+    .anim-tap     { animation:optionTap 0.17s ease forwards; }
+    .anim-selected {
+      animation:optionPulse 0.30s ease forwards;
+      background:linear-gradient(135deg,rgba(218,198,255,0.55),rgba(255,208,233,0.40)) !important;
+      border-color:rgba(158,118,238,0.54) !important;
+    }
+    @keyframes optionTap   { 0%{transform:scale(1);} 40%{transform:scale(0.97);} 100%{transform:scale(1);} }
+    @keyframes optionPulse { 0%{box-shadow:0 0 0px rgba(158,118,238,0);} 55%{box-shadow:0 0 13px rgba(158,118,238,0.37);} 100%{box-shadow:0 4px 17px rgba(155,125,215,0.17);} }
+
+    /* 碎片弹跳 */
+    .anim-pop { animation:pop 0.36s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+    @keyframes pop { 0%{transform:scale(1);} 34%{transform:scale(1.22);} 65%{transform:scale(0.92);} 100%{transform:scale(1);} }
+
+    /* ===== 结果页 ===== */
+    #page-result { padding-top:18px; }
+
+    .result-hero {
+      background:linear-gradient(145deg,rgba(255,255,255,0.87),rgba(240,230,255,0.77));
+      border:1px solid rgba(198,173,248,0.38); border-radius:26px;
+      padding:26px 20px 22px; text-align:center;
+      box-shadow:0 8px 38px rgba(158,120,228,0.13), 0 2px 7px rgba(158,120,228,0.07);
+      position:relative; overflow:hidden; will-change:transform,opacity;
+    }
+    .result-hero::before {
+      content:''; position:absolute; top:-38px; left:50%; transform:translateX(-50%);
+      width:190px; height:130px;
+      background:radial-gradient(ellipse,rgba(198,173,255,0.28) 0%,transparent 70%);
+      pointer-events:none;
+    }
+    .result-emoji-row { font-size:34px; letter-spacing:6px; margin-bottom:11px; filter:drop-shadow(0 2px 7px rgba(178,138,238,0.28)); }
+    .result-nick-lbl  { font-size:12px; color:rgba(118,88,188,0.62); margin-bottom:5px; letter-spacing:0.05em; }
+    .result-title     {
+      font-size:20px; font-weight:800;
+      background:linear-gradient(135deg,#6d28d9 0%,#a855f7 50%,#ec4899 100%);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+      line-height:1.28;
+    }
+    .kw-wrap { display:flex; flex-wrap:wrap; gap:7px; margin-top:3px; }
+    .kw-tag  {
+      display:inline-block; padding:4px 12px;
+      background:linear-gradient(135deg,rgba(198,173,255,0.27),rgba(255,198,228,0.22));
+      border:1px solid rgba(188,158,243,0.36); border-radius:18px;
+      font-size:11.5px; font-weight:600; color:#7c4dc8;
+      opacity:0; transform:translateY(6px);
+    }
+    .kw-tag.kw-in { animation:fadeUp 0.28s ease forwards; }
+
+    /* 结果区块 */
+    .res-block {
+      background:rgba(255,255,255,0.70); border:1px solid rgba(202,186,246,0.28);
+      border-radius:18px; padding:14px 17px;
+      box-shadow:0 2px 13px rgba(155,125,215,0.07);
+    }
+    .res-block-title { font-size:11px; font-weight:700; color:rgba(138,98,208,0.68); letter-spacing:0.08em; margin-bottom:7px; display:flex; align-items:center; gap:4px; }
+    .res-block-body  { font-size:13.5px; color:#4a3878; line-height:1.76; }
+
+    /* 路线 */
+    .route-name { font-size:15px; font-weight:800; color:#6d28d9; margin-bottom:5px; line-height:1.28; }
+    .route-desc { font-size:12.5px; color:rgba(98,68,158,0.80); line-height:1.68; }
+
+    /* 修复小屋展示 */
+    .house-show { font-size:42px; text-align:center; margin-bottom:4px; animation:islandPop 4s ease-in-out infinite; }
+    .house-show-txt { font-size:12px; color:rgba(98,68,158,0.65); text-align:center; }
+
+    /* 双列 */
+    .res-duo { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .res-duo-item { background:rgba(255,255,255,0.67); border:1px solid rgba(202,186,246,0.26); border-radius:16px; padding:13px; text-align:center; box-shadow:0 2px 9px rgba(155,125,215,0.06); }
+    .duo-emoji { font-size:24px; display:block; margin-bottom:5px; }
+    .duo-lbl   { font-size:10px; color:rgba(138,98,208,0.58); margin-bottom:2px; font-weight:600; letter-spacing:0.06em; }
+    .duo-val   { font-size:12.5px; font-weight:700; color:#5a3a8a; }
+    .anim-lucky-pop { animation:luckyPop 0.54s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+    @keyframes luckyPop { 0%{transform:scale(0.5);opacity:0;} 65%{transform:scale(1.17);opacity:1;} 100%{transform:scale(1);opacity:1;} }
+
+    /* 聊聊小问题 */
+    .chat-q { font-size:13px; color:#5a4080; line-height:1.68; padding:7px 0; }
+    .chat-q:not(:last-child) { border-bottom:1px solid rgba(198,178,238,0.17); }
+
+    /* 结果代码 */
+    .code-lbl { font-size:11px; color:rgba(138,98,208,0.58); letter-spacing:0.06em; margin-bottom:5px; font-weight:600; }
+    .code-box {
+      width:100%; padding:9px 13px;
+      background:rgba(238,233,255,0.55); border:1px solid rgba(188,163,243,0.28); border-radius:11px;
+      color:#7c5cbf; font-size:11.5px; font-family:'Courier New',Courier,monospace;
+      word-break:break-all; line-height:1.52; user-select:all; -webkit-user-select:all;
+    }
+    .code-box-wrap { opacity:0; }
+    .code-box-wrap.anim-in { animation:fadeUp 0.35s ease 0.65s forwards; }
+
+    /* 复制提示 */
+    .copy-toast {
+      display:none; text-align:center; font-size:13px; color:#8b5cf6; margin-top:7px;
+      line-height:1.6; padding:9px 15px;
+      background:rgba(233,223,255,0.72); border-radius:11px; border:1px solid rgba(188,163,243,0.28);
+    }
+    .copy-toast.show { display:block; animation:toastFade 2.8s ease forwards; }
+    @keyframes toastFade { 0%{opacity:0;transform:translateY(5px);} 12%{opacity:1;transform:translateY(0);} 78%{opacity:1;} 100%{opacity:0;} }
+
+    /* 结果区块入场 */
+    .res-fade { animation:resFadeIn 0.48s cubic-bezier(0.22,1,0.36,1) both; }
+    .res-fade:nth-child(1){animation-delay:0.04s;} .res-fade:nth-child(2){animation-delay:0.10s;}
+    .res-fade:nth-child(3){animation-delay:0.16s;} .res-fade:nth-child(4){animation-delay:0.22s;}
+    .res-fade:nth-child(5){animation-delay:0.28s;} .res-fade:nth-child(6){animation-delay:0.34s;}
+    .res-fade:nth-child(7){animation-delay:0.40s;} .res-fade:nth-child(8){animation-delay:0.46s;}
+    .res-fade:nth-child(9){animation-delay:0.52s;} .res-fade:nth-child(10){animation-delay:0.58s;}
+    @keyframes resFadeIn { from{opacity:0;transform:translateY(13px);} to{opacity:1;transform:translateY(0);} }
+
+    .footer-note { text-align:center; font-size:11px; color:rgba(138,113,188,0.48); line-height:1.68; margin-top:18px; padding-bottom:6px; }
+
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+  </style>
+</head>
+<body>
+
+  <!-- 背景装饰 -->
+  <span class="deco-bg deco-bg-1">🌙</span>
+  <span class="deco-bg deco-bg-2">⭐</span>
+  <span class="deco-bg deco-bg-3">🐚</span>
+  <span class="deco-bg deco-bg-4">🌊</span>
+  <span class="deco-bg deco-bg-5">🏝️</span>
+  <span class="deco-bg deco-bg-6">🕯️</span>
+
+  <!-- ========== 开场页 ========== -->
+  <div class="page active" id="page-intro">
+    <span class="intro-badge">✦ 一封来自海边的神秘来信 ✦</span>
+
+    <!-- CSS 小屋场景 -->
+    <div class="intro-scene">
+      <div class="scene-sky">
+        <span class="scene-moon-emoji">🌙</span>
+        <span class="scene-star-1">✦</span>
+        <span class="scene-star-2">✧</span>
+        <span class="scene-star-3">⭐</span>
+      </div>
+      <div class="scene-ground"></div>
+      <div class="scene-house-wrap">
+        <span class="scene-house-emoji" id="intro-house">🏚️</span>
+      </div>
+      <span class="scene-wave">🌊</span>
+    </div>
+
+    <h1 class="intro-title-main">月光岛小屋日记</h1>
+    <p class="intro-subtitle">你收到一封神秘来信，来到海边的一座小岛。<br>这里有一间旧小屋，似乎正在等你。</p>
+
+    <button class="btn-primary" onclick="goToPage('page-nickname')">🏝️ 进入小岛</button>
+
+    <p class="muted" style="margin-top:20px;text-align:center;">共 8 个剧情章节 · 约 4 分钟</p>
+  </div>
+
+  <!-- ========== 昵称页 ========== -->
+  <div class="page" id="page-nickname">
+    <div class="nickname-hero">
+      <span class="nickname-icon">🏝️</span>
+      <h2 class="title-md">旅行开始前</h2>
+      <p class="body-sm mt-8" style="text-align:center;">给自己取一个小岛昵称吧。</p>
+    </div>
+    <div class="card">
+      <p class="lbl-xs mb-6">✦ 你的小岛昵称</p>
+      <input type="text" id="input-name" class="input-nickname" placeholder="请输入昵称"
+             maxlength="12" autocomplete="off" autocorrect="off" spellcheck="false">
+      <p class="muted mt-8">不填写默认「旅行者」</p>
+    </div>
+    <div class="mt-auto" style="padding-top:40px;display:flex;flex-direction:column;gap:10px;">
+      <button class="btn-primary" onclick="startQuiz()">🔨 开始修复小屋</button>
+    </div>
+  </div>
+
+  <!-- ========== 剧情页 ========== -->
+  <div class="page" id="page-quiz">
+    <!-- 顶部进度 -->
+    <div class="progress-area">
+      <div class="progress-meta">
+        <span class="progress-label" id="prog-text">第 1 章 / 共 8 章</span>
+        <span class="fragment-pill" id="frag-pill">🧩 碎片 0/8</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+      <div class="repair-track-wrap">
+        <div class="repair-meta">
+          <span class="repair-label">🏚️ 小屋修复进度</span>
+          <span class="repair-val" id="repair-val">0/8</span>
+        </div>
+        <div class="repair-track"><div class="repair-fill" id="repair-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <!-- 返回按钮 -->
+    <div class="quiz-nav-row">
+      <button class="btn-ghost" id="btn-prev" onclick="goToPrev()" disabled>← 上一章</button>
+    </div>
+
+    <!-- 小屋场景卡片 -->
+    <div class="scene-card" id="scene-card">
+      <div class="scene-card-inner">
+        <div class="scene-card-sky"  id="sc-sky"></div>
+        <div class="scene-card-ground" id="sc-ground"></div>
+        <span class="scene-card-house" id="sc-house">🏚️</span>
+        <span class="scene-card-deco"  id="sc-deco">🌙</span>
+      </div>
+      <p class="scene-card-status" id="sc-status">小屋还没开始修复…</p>
+      <div class="repair-confirm" id="repair-confirm"></div>
+    </div>
+
+    <!-- 对话卡片 -->
+    <div class="dialog-card" id="dialog-card">
+      <span class="chapter-pill" id="chapter-pill">🏝️ 第 1 章</span>
+
+      <!-- 月月对话 -->
+      <div class="dialog-bubble" id="dialog-yueyue">
+        <div class="dialog-avatar">🐰</div>
+        <div class="dialog-body">
+          <p class="dialog-name">月月</p>
+          <p class="dialog-text" id="yueyue-text"></p>
+        </div>
+      </div>
+
+      <!-- 玩家对话（可能为空） -->
+      <div class="dialog-bubble dialog-player" id="dialog-player" style="display:none;">
+        <div class="dialog-avatar">🧳</div>
+        <div class="dialog-body">
+          <p class="dialog-name" id="player-name-lbl">旅行者</p>
+          <p class="dialog-text" id="player-text"></p>
+        </div>
+      </div>
+
+      <!-- 旁白 -->
+      <p class="narration" id="narration-text"></p>
+
+      <!-- 选后旁白气泡 -->
+      <div class="narrator-bubble" id="narrator-bubble"></div>
+    </div>
+
+    <!-- 选项 -->
+    <div class="options-list" id="options-list"></div>
+  </div>
+
+  <!-- ========== 结果页 ========== -->
+  <div class="page" id="page-result">
+
+    <div class="result-hero res-fade">
+      <div class="result-emoji-row" id="res-emoji-row">🏡 🌙 ⭐</div>
+      <p class="result-nick-lbl" id="res-nick-lbl">旅行者 的月光岛档案</p>
+      <h2 class="result-title" id="res-title">温柔稳定的小屋守护者</h2>
+      <div class="kw-wrap mt-12" id="res-kw" style="justify-content:center;"></div>
+    </div>
+
+    <!-- 路线 -->
+    <div class="res-block mt-10 res-fade">
+      <p class="res-block-title">🗺️ 你的月光岛路线</p>
+      <p class="route-name" id="res-route-name">你抵达了「灯火小屋」</p>
+      <p class="route-desc" id="res-route-desc"></p>
+    </div>
+
+    <!-- 寄语 -->
+    <div class="res-block mt-8 res-fade">
+      <p class="res-block-title">✦ 旅行日记寄语</p>
+      <p class="res-block-body" id="res-summary"></p>
+    </div>
+
+    <!-- 相处方式 -->
+    <div class="res-block mt-8 res-fade">
+      <p class="res-block-title">🌊 你更舒服的相处方式</p>
+      <p class="res-block-body" id="res-style"></p>
+    </div>
+
+    <!-- 需要被珍惜 -->
+    <div class="res-block mt-8 res-fade">
+      <p class="res-block-title">🌙 你需要被珍惜的地方</p>
+      <p class="res-block-body" id="res-cherish"></p>
+    </div>
+
+    <!-- 修复完成的小屋 -->
+    <div class="res-block mt-8 res-fade">
+      <p class="res-block-title">🏡 修复完成的小屋</p>
+      <p class="house-show" id="res-house">🏡</p>
+      <p class="house-show-txt">小屋已完整修复，感谢你的陪伴 ✦</p>
+    </div>
+
+    <!-- 幸运物 + 天气 -->
+    <div class="res-duo mt-8 res-fade">
+      <div class="res-duo-item">
+        <span class="duo-emoji" id="lucky-emoji">🐚</span>
+        <p class="duo-lbl">✦ 岛屿幸运物</p>
+        <p class="duo-val" id="lucky-name">月光贝壳</p>
+      </div>
+      <div class="res-duo-item">
+        <span class="duo-emoji" id="weather-emoji">🌤️</span>
+        <p class="duo-lbl">✦ 今日岛屿天气</p>
+        <p class="duo-val" id="weather-name">晴朗</p>
+      </div>
+    </div>
+
+    <!-- 聊聊小问题 -->
+    <div class="res-block mt-8 res-fade">
+      <p class="res-block-title">💬 可以聊聊的小问题</p>
+      <div id="chat-qs"></div>
+    </div>
+
+    <!-- 结果代码 -->
+    <div class="res-block mt-8 res-fade">
+      <p class="code-lbl">✦ 结果代码</p>
+      <div class="code-box-wrap" id="code-box-wrap">
+        <div class="code-box" id="res-code">MOONHOUSE-...</div>
+      </div>
+    </div>
+
+    <p class="copy-toast" id="copy-toast">🌙 结果已经复制好啦，可以发给想分享的人。</p>
+
+    <div class="res-fade" style="margin-top:16px;display:flex;flex-direction:column;gap:9px;">
+      <button class="btn-primary" onclick="copyResult()">复制我的结果 ✦</button>
+      <button class="btn-secondary" onclick="restartGame()">重新开始旅行 🌊</button>
+    </div>
+
+    <p class="footer-note">结果只保存在你的页面里，不会自动上传。<br>你可以选择是否分享给别人。</p>
+  </div>
+
+  <script>
+    // ══════════════════════════════════════════════════════════
+    //  数据：8 道剧情题
+    // ══════════════════════════════════════════════════════════
+    var QUESTIONS = [
+      {
+        chapter: '第 1 章：破旧的小屋门口',
+        emoji:   '🚪',
+        repairPart: '门口已整理',
+        yueyue:  '这间小屋看起来有点惨，但别担心，至少它还没塌。\n第一天登岛，先别急着当岛主——你打算先做什么？',
+        player:  null,
+        narration: '旧木箱散落一地，门牌歪歪斜斜，小屋似乎在默默等待什么。',
+        options: [
+          { letter:'A', text:'先把门口整理干净，找到能住的感觉', main:'稳定型',       sub:'现实落地型' },
+          { letter:'B', text:'先四处看看，熟悉这个小岛',         main:'感觉型',       sub:'社交开放型' },
+          { letter:'C', text:'先拿出纸笔，规划修复顺序',         main:'规划型',       sub:'目标感型'   },
+          { letter:'D', text:'先坐下来缓一缓，慢慢进入状态',     main:'慢热型',       sub:'安全感需求型'}
+        ],
+        narrator: {
+          '稳定型':       '你把混乱的门口整理出了一条小路，小屋好像轻轻松了一口气。',
+          '感觉型':       '你沿着海边小路走了一圈，发现这个岛比想象中有趣多了。',
+          '规划型':       '你在笔记本上列出了修复清单，一切开始变得有序起来。',
+          '慢热型':       '你在门口的石阶上坐了一会儿，海风把心情吹得平静了一些。'
+        }
+      },
+      {
+        chapter: '第 2 章：临时改变的修复计划',
+        emoji:   '📋',
+        repairPart: '小床已整理',
+        yueyue:  '计划变了！小岛生活就是这么刺激——屋顶好像也在漏风。',
+        player:  '我现在可以假装没听见吗？',
+        narration: '月月的尾巴抖了一下，表示它完全理解你的无奈，但还是继续指着屋顶。',
+        options: [
+          { letter:'A', text:'和月月商量一下，重新安排顺序',             main:'坦诚沟通型', sub:'稳定型'       },
+          { letter:'B', text:'有点失落，但如果真的必要也可以调整',       main:'情绪敏感型', sub:'安全感需求型' },
+          { letter:'C', text:'觉得没关系，计划本来就可以改变',           main:'理性型',     sub:'独立型'       },
+          { letter:'D', text:'不太喜欢突然变化，想先知道具体原因',       main:'安全感需求型',sub:'被认真对待型'}
+        ],
+        narrator: {
+          '坦诚沟通型':   '你和月月认真讨论了一轮，最终找到了两全其美的方案。',
+          '情绪敏感型':   '你叹了口气，还是跟着调整了——有时候灵活一点也没什么不好。',
+          '理性型':       '你耸耸肩，觉得计划本来就是用来改的，很快就开始行动了。',
+          '安全感需求型': '你先问清楚了原因，确认真的有必要之后，才重新规划了顺序。'
+        }
+      },
+      {
+        chapter: '第 3 章：热情的岛民',
+        emoji:   '🪟',
+        repairPart: '窗户已修好',
+        yueyue:  '岛上的人都很热情，不过你可以自己决定保持多近的距离。',
+        player:  null,
+        narration: '一位热情的岛民送来了工具，还不停地想和你聊起岛上的故事。',
+        options: [
+          { letter:'A', text:'礼貌回应，但自然保持一点分寸',             main:'清楚分寸型', sub:'稳定型'     },
+          { letter:'B', text:'如果聊得来，可以多认识一下',               main:'社交开放型', sub:'感觉型'     },
+          { letter:'C', text:'如果已经有重要的人，会主动保持距离',       main:'确定感型',   sub:'清楚分寸型' },
+          { letter:'D', text:'先观察一下，看看对方是不是有点越界',       main:'观察型',     sub:'安全感需求型'}
+        ],
+        narrator: {
+          '清楚分寸型':   '你礼貌地交流了几句，然后自然地把话题引到了修屋工作上。',
+          '社交开放型':   '你们聊得很投机，岛民离开前还答应帮你介绍更多邻居。',
+          '确定感型':     '你保持了得体的距离，内心清楚自己在意什么、不在意什么。',
+          '观察型':       '你观察了一会儿，确认对方只是纯粹热情，才放松了下来。'
+        }
+      },
+      {
+        chapter: '第 4 章：选择修屋搭档',
+        emoji:   '🪑',
+        repairPart: '书桌已摆好',
+        yueyue:  '选搭档很重要，毕竟有些人修屋，有些人拆屋。',
+        player:  '月月，你这句话说得很重要。',
+        narration: '小屋修复工程比想象中要大，你在几个候选伙伴之间做出了选择。',
+        options: [
+          { letter:'A', text:'稳重可靠，遇事能扛住',             main:'可靠型',     sub:'稳定型'   },
+          { letter:'B', text:'有趣幽默，能让修屋变轻松',         main:'情绪价值型', sub:'感觉型'   },
+          { letter:'C', text:'有目标有规划，知道下一步做什么',   main:'潜力型',     sub:'目标感型' },
+          { letter:'D', text:'温柔体贴，会照顾你的感受',         main:'体贴型',     sub:'陪伴感型' }
+        ],
+        narrator: {
+          '可靠型':       '你选了最靠谱的那位，他果然在最关键的时候扛住了所有问题。',
+          '情绪价值型':   '你们边修边笑，原本枯燥的工程变得轻松了许多。',
+          '潜力型':       '搭档总是比你先想到下一步，工程进展得出奇地顺利。',
+          '体贴型':       '搭档总在你最累的时候递上一杯水，感觉特别被照顾到。'
+        }
+      },
+      {
+        chapter: '第 5 章：隔海的灯塔',
+        emoji:   '🗼',
+        repairPart: '灯塔信号已连接',
+        yueyue:  '有些距离不是问题，问题是有没有人认真计划靠近。',
+        player:  null,
+        narration: '你发现小屋旁有一座灯塔，但通往灯塔的小船不是每天都有。',
+        options: [
+          { letter:'A', text:'可以接受距离，但希望有明确再次见面的计划', main:'有计划的距离型', sub:'现实落地型' },
+          { letter:'B', text:'可以接受，只要彼此真的坚定就够了',          main:'坚定连接型',    sub:'确定感型'  },
+          { letter:'C', text:'不太喜欢距离，真实陪伴会更安心',            main:'近距离安心型',  sub:'陪伴感型'  },
+          { letter:'D', text:'如果要一起生活，最后还是要回到同一个地方',  main:'现实落地型',    sub:'稳定型'    }
+        ],
+        narrator: {
+          '有计划的距离型': '你在日历上标好了下次见面的日期，心里踏实了很多。',
+          '坚定连接型':     '你望着灯塔的光，觉得只要方向一样，距离就不是障碍。',
+          '近距离安心型':   '你决定尽快修好渡船码头，让见面变得更容易一些。',
+          '现实落地型':     '你开始认真规划，想让两岸最终落在同一片土地上。'
+        }
+      },
+      {
+        chapter: '第 6 章：旧邮箱与明信片',
+        emoji:   '📮',
+        repairPart: '邮箱已修好',
+        yueyue:  '写点什么吧，未来的你应该会偷看的。',
+        player:  '你怎么知道未来的我会偷看？',
+        narration: '你修好了小屋门口的旧邮箱，它现在可以寄出一张给未来自己的明信片。',
+        options: [
+          { letter:'A', text:'希望事业和感情都能稳定地变好',         main:'平衡型',     sub:'稳定型'     },
+          { letter:'B', text:'希望自己越来越优秀，先把自己好好养好', main:'成长型',     sub:'独立型'     },
+          { letter:'C', text:'希望遇到合适的人后能认真地走下去',     main:'认真关系型', sub:'现实落地型' },
+          { letter:'D', text:'希望去更好的城市，看到更大的世界',     main:'城市发展型', sub:'目标感型'   }
+        ],
+        narrator: {
+          '平衡型':       '你在明信片上写下了对生活各方面的期待，每一个都是认真的愿望。',
+          '成长型':       '你写道：先做自己最好的版本，再去遇见最好的相遇。',
+          '认真关系型':   '你写的每一个字都是认真的，因为你知道真诚是最长久的相处方式。',
+          '城市发展型':   '你在明信片背面画了一座更大的灯塔，指向你想去的方向。'
+        }
+      },
+      {
+        chapter: '第 7 章：晚归的搭档',
+        emoji:   '🕯️',
+        repairPart: '客厅已布置好',
+        yueyue:  '迟到不可怕，可怕的是消失术。',
+        player:  '月月，你今天特别有哲理。',
+        narration: '帮你修屋的搭档因为临时有事晚了回来，但认真提前告诉了你原因。',
+        options: [
+          { letter:'A', text:'可以理解，重点是态度真诚稳定',       main:'理解型',       sub:'坦诚沟通型'  },
+          { letter:'B', text:'会有一点失落，希望之后能多陪陪我',   main:'陪伴感型',     sub:'被认真对待型'},
+          { letter:'C', text:'能接受，我也有自己的事情可以做',     main:'独立型',       sub:'理性型'      },
+          { letter:'D', text:'会留意他是不是真的把我放在心上',     main:'被认真对待型', sub:'安全感需求型'}
+        ],
+        narrator: {
+          '理解型':       '你点点头，真诚的解释让这件事变得很容易被接受。',
+          '陪伴感型':     '你心里有点失落，但对方下次提前回来的样子让你又温暖了。',
+          '独立型':       '你利用等待的时间做了很多自己的事，结果反而效率超高。',
+          '被认真对待型': '你观察了一会儿，发现对方是真的认真在乎这段关系，这让你安心了。'
+        }
+      },
+      {
+        chapter: '第 8 章：离岛前的整理',
+        emoji:   '🌊',
+        repairPart: '离岛码头已整理',
+        yueyue:  '有些东西不适合带进新生活，比如坏脾气和模糊不清。选一样丢进旧木箱吧。',
+        player:  '月月，你这是在说我吗？',
+        narration: '小屋终于修好了。离开前，月月搭起了一个旧木箱，等你把不需要的东西留在这里。',
+        options: [
+          { letter:'A', text:'说话不算数',         main:'说到做到型',  sub:'可靠型'     },
+          { letter:'B', text:'暧昧不清、没有分寸', main:'清楚分寸型',  sub:'确定感型'   },
+          { letter:'C', text:'冷处理、不沟通',     main:'坦诚沟通型',  sub:'被认真对待型'},
+          { letter:'D', text:'没有目标、不上进',   main:'目标感型',    sub:'成长型'     }
+        ],
+        narrator: {
+          '说到做到型':   '你把"说话不算数"郑重地放进了木箱，感觉心里清爽了一大截。',
+          '清楚分寸型':   '你把暧昧的那团乱麻放进了木箱，关上箱子的瞬间感觉很轻松。',
+          '坦诚沟通型':   '你把冷战的惯例留在了木箱里，决定以后遇事都好好开口说。',
+          '目标感型':     '你把"混日子"的状态锁进了木箱，带着更清楚的方向离开小岛。'
+        }
+      }
+    ];
+
+    // ══════════════════════════════════════════════════════════
+    //  标签短名
+    // ══════════════════════════════════════════════════════════
+    var TAG_SHORT = {
+      '稳定型':'稳定',             '感觉型':'跟着感觉',     '规划型':'规划',
+      '慢热型':'慢热',             '坦诚沟通型':'坦诚沟通', '情绪敏感型':'情绪细腻',
+      '理性型':'理性',             '安全感需求型':'安全感', '清楚分寸型':'清楚分寸',
+      '社交开放型':'开放',         '确定感型':'确定感',     '观察型':'善于观察',
+      '可靠型':'可靠',             '情绪价值型':'情绪价值', '潜力型':'看重潜力',
+      '体贴型':'体贴',             '有计划的距离型':'有计划的距离', '坚定连接型':'坚定连接',
+      '近距离安心型':'近距离安心', '现实落地型':'现实落地', '平衡型':'平衡',
+      '成长型':'先爱自己',         '认真关系型':'认真',     '城市发展型':'向往发展',
+      '理解型':'理解',             '陪伴感型':'陪伴感',     '独立型':'独立',
+      '被认真对待型':'被认真对待', '说到做到型':'说到做到', '目标感型':'目标感'
+    };
+
+    // ══════════════════════════════════════════════════════════
+    //  选后岛屿旁白（选项主标签 → 文字）
+    // ══════════════════════════════════════════════════════════
+    var NARRATOR = {
+      '稳定型':         '你似乎很重视舒服而稳定的节奏。',
+      '感觉型':         '你愿意跟着感觉走，发现旅途里的小惊喜。',
+      '规划型':         '你喜欢让事情变得清楚、有方向感。',
+      '慢热型':         '你需要一点时间，慢慢进入舒服的状态。',
+      '坦诚沟通型':     '你更相信好好说话能解决很多问题。',
+      '情绪敏感型':     '你对关系里的细节和变化很敏感。',
+      '理性型':         '你能用比较成熟的方式看待变化。',
+      '安全感需求型':   '你希望重要的人能给你清楚的回应。',
+      '清楚分寸型':     '你会在亲近和分寸之间保留判断。',
+      '社交开放型':     '你愿意认识新的人，也享受自然的交流。',
+      '确定感型':       '你很重视关系里的确定感和专属感。',
+      '观察型':         '你不会急着下判断，会先感受对方的分寸。',
+      '可靠型':         '你会被稳定、靠谱、有担当的人吸引。',
+      '情绪价值型':     '你喜欢轻松、有趣、能让人开心的相处。',
+      '潜力型':         '你很看重未来感和一起越来越好的可能。',
+      '体贴型':         '你会珍惜温柔、照顾感受的相处方式。',
+      '有计划的距离型': '你可以接受距离，但希望方向是清楚的。',
+      '坚定连接型':     '你相信坚定的关系可以跨过距离。',
+      '近距离安心型':   '你更需要真实陪伴带来的安心感。',
+      '现实落地型':     '你希望重要的关系最终能回到现实生活里。',
+      '平衡型':         '你希望生活不是单选题，而是一起慢慢变好。',
+      '成长型':         '你想先把自己养好，再遇见更好的关系。',
+      '认真关系型':     '你一旦认真，就希望关系能走得长久。',
+      '城市发展型':     '你向往更大的世界，也期待更好的未来。',
+      '理解型':         '你在意的不是忙不忙，而是态度是否真诚。',
+      '陪伴感型':       '你不是需要依赖，只是希望被好好放在心上。',
+      '独立型':         '你有自己的节奏，也尊重对方的空间。',
+      '被认真对待型':   '你很在意自己是否被认真对待。',
+      '说到做到型':     '你很看重承诺和说到做到的态度。',
+      '目标感型':       '你会被有目标、有行动力的人吸引。'
+    };
+
+    // ══════════════════════════════════════════════════════════
+    //  人格规则
+    // ══════════════════════════════════════════════════════════
+    var PERSONALITY_RULES = [
+      {
+        title: '温柔稳定的小屋守护者',
+        emoji: '🏡 🌙 ⭐',
+        trigger: ['稳定型','平衡型','现实落地型'],
+        keyTags: ['稳定型','平衡型','现实落地型'],
+        summary: '你更容易被稳定、清楚、有回应的相处打动。你不一定需要轰轰烈烈，但会在意对方是否认真，是否也把这段关系放在心上。和你在一起的人，大概会感受到一种踏实的安全感——因为你本身就是那种愿意用温柔去稳住一段关系的人。',
+        style:   '你更适合稳定、真诚、有回应的相处。不需要时刻轰轰烈烈，但很在意关系里有没有真实的安全感。',
+        cherish: '你愿意为一段关系付出稳定，也需要对方能用同样的认真回应你，而不是让你一个人撑着。'
+      },
+      {
+        title: '边界清楚的月光旅行者',
+        emoji: '🐚 🌿 🕯️',
+        trigger: ['清楚分寸型','确定感型','边界清楚型'],
+        keyTags: ['清楚分寸型','确定感型'],
+        summary: '你有一种自然的清醒，知道自己的边界在哪里，也不需要靠模糊的关系来定义自己。你喜欢清楚、坦荡、有边界感的亲近，不喜欢暧昧，不喜欢猜——不是因为不够温柔，而是因为你很明白什么样的关系让你真正舒服。',
+        style:   '你喜欢清楚、坦荡、有边界感的关系。不需要对方随叫随到，但需要关系里有真正的确定感。',
+        cherish: '你需要对方尊重你的边界，也需要关系里有清楚的原则，而不是模糊暧昧地悬着。'
+      },
+      {
+        title: '走向灯塔的未来规划师',
+        emoji: '🗼 ⭐ 🌅',
+        trigger: ['规划型','城市发展型','潜力型','目标感型'],
+        keyTags: ['规划型','目标感型','潜力型'],
+        summary: '你会欣赏有目标的人，但也希望对方的节奏让你安心。你看重未来感，也希望两个人能一起变好——不是要分出谁更厉害，而是两个人各自向前，偶尔回头看彼此还在。',
+        style:   '你看重未来感，也希望两个人能一起变好。你会被有目标感、有执行力的人吸引，但也需要对方稳得住。',
+        cherish: '你需要对方也有自己的方向，而不只是跟着你走——你更喜欢并肩，而不是一个人拉着另一个人。'
+      },
+      {
+        title: '需要认真回应的柔软星星',
+        emoji: '⭐ 🌙 🐚',
+        trigger: ['安全感需求型','陪伴感型','被认真对待型'],
+        keyTags: ['安全感需求型','陪伴感型','被认真对待型'],
+        summary: '你不是要求很多，只是不想在一段关系里感到可有可无。你渴望被认真对待，被真正看见——这不是脆弱，是你对深度连接的真心期待。当你感到被理解和被珍视的时候，你会变得非常温暖，也会非常愿意回应同样的认真。',
+        style:   '你需要有真实陪伴感、有回应的相处。不是需要随叫随到，而是需要对方真的把你放在心上。',
+        cherish: '你需要被认真对待，不是靠仪式感，而是靠真实的在意和回应。你能感受到一个人是不是真的重视你。'
+      },
+      {
+        title: '独立清醒的海风旅人',
+        emoji: '🌊 🕯️ 🌿',
+        trigger: ['独立型','理性型','成长型'],
+        keyTags: ['独立型','理性型','成长型'],
+        summary: '你能和自己独处得很好，不需要时刻有人陪着，也不会因为一段关系乱了自己的节奏。你的理性让你很少在感情里迷失，但你也并不是不渴望连接——只是你需要对方足够成熟，足够尊重你的空间。',
+        style:   '你更适合有各自空间、互相尊重节奏的相处。你不需要时刻黏在一起，但需要关系是真实而稳定的。',
+        cherish: '你需要对方尊重你的独立，也需要在你愿意靠近的时候，对方真的在——而不是忽冷忽热。'
+      },
+      {
+        title: '真诚沟通的治愈系伙伴',
+        emoji: '🌊 🌙 💌',
+        trigger: ['坦诚沟通型','沟通型','理解型'],
+        keyTags: ['坦诚沟通型','理解型'],
+        summary: '你相信好好说话比冷处理更能让关系变好。你不喜欢猜测，不喜欢冷战，遇到问题你更愿意开口说清楚——这让身边的人在你这里很少感到憋屈。',
+        style:   '你更适合愿意开口说清楚、遇到问题不冷处理的相处。你很难接受对方用沉默来代替沟通。',
+        cherish: '你需要关系里有真实的沟通，而不是靠猜来维持。你会为愿意认真说话的另一半感到很安心。'
+      }
+    ];
+
+    var DEFAULT_PERSONALITY = {
+      title: '认真慢热的海边观察者',
+      emoji: '🐚 🌊 ⭐',
+      keyTags: [],
+      summary: '你不会轻易把自己的心交出去，需要一点时间来感受和确认。但一旦真的走近，你的细腻和认真会让身边的人很安心。月光岛的海浪，带走了你不需要的，留下了真正重要的东西。',
+      style:   '你适合慢慢来的相处方式，不喜欢太快被推进某种关系，需要时间建立真实的信任感。',
+      cherish: '你需要对方有耐心，愿意等你真的打开，而不是因为你"反应慢"就觉得你不够在乎。'
+    };
+
+    // ══════════════════════════════════════════════════════════
+    //  路线规则
+    // ══════════════════════════════════════════════════════════
+    var ROUTE_RULES = [
+      { tags:['稳定型','现实落地型'],             name:'你抵达了「灯火小屋」',       desc:'你更喜欢能落到现实里的稳定关系，舒服、踏实、可持续。' },
+      { tags:['清楚分寸型','确定感型'],           name:'你收集到了「月光贝壳」',     desc:'你很在意关系里的清楚和坦荡，不喜欢模糊暧昧，更喜欢真实的确定感。' },
+      { tags:['规划型','目标感型'],               name:'你走向了「灯塔山」',         desc:'你会被有方向、有行动力、能一起变好的人吸引。' },
+      { tags:['安全感需求型','被认真对待型'],     name:'你停在了「星星码头」',       desc:'你不是要很多复杂承诺，而是希望被认真回应，被好好放在心上。' },
+      { tags:['独立型','成长型'],                 name:'你去了「海风邮局」',         desc:'你有自己的节奏，也希望关系不会让彼此失去自己。' },
+      { tags:['坦诚沟通型'],                      name:'你走进了「月光茶屋」',       desc:'你相信好好说话，比冷处理更能让关系变好。' }
+    ];
+    var DEFAULT_ROUTE = { name:'你沿着「月光海岸」慢慢散步', desc:'你在关系里看重舒服、自然和真诚的相处，不需要太多定义，只要真实就好。' };
+
+    // ══════════════════════════════════════════════════════════
+    //  幸运物
+    // ══════════════════════════════════════════════════════════
+    var LUCKY_RULES = [
+      { triggers:['安全感需求型','陪伴感型','被认真对待型'], emoji:'⭐', name:'星星' },
+      { triggers:['稳定型','平衡型','现实落地型'],           emoji:'🏡', name:'小屋' },
+      { triggers:['清楚分寸型','确定感型'],                  emoji:'🐚', name:'贝壳' },
+      { triggers:['规划型','潜力型','城市发展型','目标感型'],emoji:'🗼', name:'灯塔' },
+      { triggers:['独立型','理性型','成长型'],               emoji:'🌊', name:'海风' },
+      { triggers:['慢热型','体贴型','理解型'],               emoji:'🌙', name:'月亮' }
+    ];
+    var DEFAULT_LUCKY = { emoji:'🐚', name:'月光贝壳' };
+
+    // ══════════════════════════════════════════════════════════
+    //  天气
+    // ══════════════════════════════════════════════════════════
+    var WEATHERS = [
+      {emoji:'☀️', name:'晴朗'}, {emoji:'🌬️',name:'微风'},{emoji:'🌙',name:'月光'},
+      {emoji:'✨', name:'星空'}, {emoji:'🌫️',name:'海雾'},{emoji:'🌅',name:'晚霞'}
+    ];
+
+    // ══════════════════════════════════════════════════════════
+    //  可聊小问题
+    // ══════════════════════════════════════════════════════════
+    var CHAT_MAP = {
+      '稳定型':         ['你觉得怎样的相处节奏会让你比较安心？','你更喜欢稳定一点的相处，还是偶尔有惊喜的那种？'],
+      '现实落地型':     ['你觉得一段关系"落地"对你来说是什么样的？','你更看重关系里的踏实感，还是新鲜感？'],
+      '安全感需求型':   ['对你来说，安全感主要来自哪里——陪伴、沟通，还是某种默契？','你会怎么判断一个人是否真的让你安心？'],
+      '被认真对待型':   ['你觉得怎样的细节会让你感到被认真对待？','你在意的是对方的态度，还是实际行动？'],
+      '坦诚沟通型':     ['你遇到问题时更倾向于先说出来，还是先自己消化一下？','你觉得一段关系里最难开口说的事情是什么？'],
+      '清楚分寸型':     ['你觉得关系里的"清楚"对你来说最重要的是哪方面？','你会怎么跟对方说清楚你的边界？'],
+      '规划型':         ['你对未来方向有大致的想法吗，还是更倾向于顺其自然？','你看重对方有目标，还是更看重他们愿意为你调整？'],
+      '目标感型':       ['你会被有目标感的人吸引，还是更喜欢轻松不打算的相处？','你觉得两个人"一起变好"最重要的是什么？'],
+      '独立型':         ['你觉得一段关系里各自有空间重要吗？','你会怎么平衡"黏一点"和"各自独立"？'],
+      '陪伴感型':       ['对你来说，距离最重要的是陪伴，还是明确的计划？','你更需要高频率的联系，还是深度的在场感？'],
+      '确定感型':       ['你觉得关系确定下来之前，你会有什么感觉？','你需要对方主动给你确定感，还是你会自己去问清楚？']
+    };
+    var DEFAULT_CHAT = ['你觉得这个结果像你吗？','你觉得一段舒服的关系最重要的是什么？'];
+
+    // ══════════════════════════════════════════════════════════
+    //  小屋场景配置（按修复数）
+    // ══════════════════════════════════════════════════════════
+    var HOUSE_STAGES = [
+      { count:0, house:'🏚️', sky:'linear-gradient(180deg,#ccd8ff 0%,#e8d8ff 60%,#ffe0f0 100%)', ground:'linear-gradient(180deg,#b8c8a8 0%,#a0b890 100%)', deco:'🌙', status:'小屋还没开始修复…' },
+      { count:1, house:'🏚️', sky:'linear-gradient(180deg,#ccd8ff 0%,#e8d8ff 60%,#ffe0f0 100%)', ground:'linear-gradient(180deg,#b8e8c8 0%,#98d4a8 100%)', deco:'🌙', status:'门口整理完了，感觉好多了' },
+      { count:2, house:'🏠', sky:'linear-gradient(180deg,#b8d4ff 0%,#dcd4ff 60%,#ffdcf0 100%)', ground:'linear-gradient(180deg,#b8e8c8 0%,#98d4a8 100%)', deco:'⭐', status:'小床修好了，终于能睡个好觉' },
+      { count:3, house:'🏠', sky:'linear-gradient(180deg,#a8ccff 0%,#d4ccff 60%,#ffd8ec 100%)', ground:'linear-gradient(180deg,#c8ecd4 0%,#a8d8b8 100%)', deco:'✦', status:'窗户修好了，阳光进来了' },
+      { count:4, house:'🏡', sky:'linear-gradient(180deg,#a0c4ff 0%,#ccc4ff 55%,#ffd4e8 100%)', ground:'linear-gradient(180deg,#c8ecd4 0%,#a8d8b8 100%)', deco:'🌸', status:'书桌也有了，小屋越来越像家' },
+      { count:5, house:'🏡', sky:'linear-gradient(180deg,#98bcf8 0%,#c4bcff 55%,#ffd0e4 100%)', ground:'linear-gradient(180deg,#d0f0d8 0%,#b0dcc0 100%)', deco:'🌟', status:'灯塔信号连上了，让人安心' },
+      { count:6, house:'🏡', sky:'linear-gradient(180deg,#90b4f8 0%,#bcb4ff 50%,#fccce0 100%)', ground:'linear-gradient(180deg,#d8f4e0 0%,#b8e0c8 100%)', deco:'🌺', status:'邮箱修好了，可以寄出心意了' },
+      { count:7, house:'🏡', sky:'linear-gradient(180deg,#88acf0 0%,#b4acf8 48%,#f8c8dc 100%)', ground:'linear-gradient(180deg,#dcf8e4 0%,#bce4cc 100%)', deco:'🌟', status:'客厅温暖起来了，真的有家的感觉' },
+      { count:8, house:'🏠️', sky:'linear-gradient(180deg,#84a8ec 0%,#b0a8f4 46%,#f4c4d8 100%)', ground:'linear-gradient(180deg,#e0fce8 0%,#c0e8d0 100%)', deco:'🎉', status:'✨ 小屋完整修复！欢迎回家 ✨' }
+    ];
+
+    // ══════════════════════════════════════════════════════════
+    //  游戏状态
+    // ══════════════════════════════════════════════════════════
+    var state = {
+      nickname:   '',
+      current:    0,      // 当前题目索引 0-7
+      answers:    [],     // { letter, main, sub }
+      repairCount: 0      // 已修复数量
+    };
+
+    var _selectLocked = false;
+
+    // ══════════════════════════════════════════════════════════
+    //  工具：打字机效果
+    // ══════════════════════════════════════════════════════════
+    function typeText(el, text, speed, cb) {
+      el.textContent = '';
+      var cursor = document.createElement('span');
+      cursor.className = 'typing-cursor';
+      el.appendChild(cursor);
+      var i = 0;
+      var timer = setInterval(function() {
+        if (i < text.length) {
+          el.insertBefore(document.createTextNode(text[i]), cursor);
+          i++;
+        } else {
+          clearInterval(timer);
+          if (cursor.parentNode) cursor.parentNode.removeChild(cursor);
+          if (cb) cb();
+        }
+      }, speed || 28);
+    }
+
+    // ══════════════════════════════════════════════════════════
+    //  页面切换
+    // ══════════════════════════════════════════════════════════
+    function goToPage(id) {
+      var ps = document.querySelectorAll('.page');
+      for (var i = 0; i < ps.length; i++) ps[i].classList.remove('active');
+      var t = document.getElementById(id);
+      if (t) {
+        t.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // ══════════════════════════════════════════════════════════
+    //  更新小屋场景
+    // ══════════════════════════════════════════════════════════
+    function updateScene(count) {
+      var s = HOUSE_STAGES[Math.min(count, 8)];
+      var houseEl  = document.getElementById('sc-house');
+      var skyEl    = document.getElementById('sc-sky');
+      var groundEl = document.getElementById('sc-ground');
+      var decoEl   = document.getElementById('sc-deco');
+      var statusEl = document.getElementById('sc-status');
+      if (!houseEl) return;
+      houseEl.textContent  = s.house;
+      skyEl.style.background    = s.sky;
+      groundEl.style.background = s.ground;
+      decoEl.textContent   = s.deco;
+      statusEl.textContent = s.status;
+    }
+
+    // ══════════════════════════════════════════════════════════
+    //  开始答题
+    // ══════════════════════════════════════════════════════════
+    function startQuiz() {
+      var inp = document.getElementById('input-name').value.trim();
+      state.nickname    = inp || '旅行者';
+      state.current     = 0;
+      state.answers     = [];
+      state.repairCount = 0;
+      _selectLocked     = false;
+
+      document.getElementById('player-name-lbl').textContent = state.nickname;
+      updateScene(0);
+      renderQuestion(0);
+      goToPage('page-quiz');
+    }
+
+    // ══════════════════════════════════════════════════════════
+    //  渲染题目
+    // ══════════════════════════════════════════════════════════
+    function renderQuestion(idx) {
+      var q     = QUESTIONS[idx];
+      var total = QUESTIONS.length;
+      var pct   = Math.round((idx / total) * 100);
+      var rPct  = Math.round((state.repairCount / total) * 100);
+
+      document.getElementById('prog-text').textContent   = '第 ' + (idx+1) + ' 章 / 共 ' + total + ' 章';
+      document.getElementById('frag-pill').textContent   = '🧩 碎片 ' + idx + '/' + total;
+      document.getElementById('prog-fill').style.width   = pct + '%';
+      document.getElementById('repair-val').textContent  = state.repairCount + '/8';
+      document.getElementById('repair-fill').style.width = rPct + '%';
+
+      document.getElementById('btn-prev').disabled = (idx === 0);
+
+      // 章节标题
+      document.getElementById('chapter-pill').textContent = q.emoji + ' ' + q.chapter;
+
+      // 隐藏修复确认
+      var rc = document.getElementById('repair-confirm');
+      rc.classList.remove('show'); rc.textContent = '';
+
+      // 隐藏旁白气泡
+      var nb = document.getElementById('narrator-bubble');
+      nb.classList.remove('show'); nb.textContent = '';
+
+      // 旁白文字
+      document.getElementById('narration-text').textContent = q.narration || '';
+
+      // 对话卡片 fadeUp
+      var dc = document.getElementById('dialog-card');
+      dc.classList.remove('anim-fc'); void dc.offsetHeight;
+      dc.style.animation = 'none'; void dc.offsetHeight;
+      dc.style.animation = 'fadeUp 0.35s ease forwards';
+
+      // 月月对话（打字机）
+      var yuEl = document.getElementById('yueyue-text');
+      typeText(yuEl, q.yueyue, 22);
+
+      // 玩家对话
+      var pdEl  = document.getElementById('dialog-player');
+      var ptEl  = document.getElementById('player-text');
+      if (q.player) {
+        pdEl.style.display = 'flex';
+        ptEl.textContent   = q.player;
+      } else {
+        pdEl.style.display = 'none';
+        ptEl.textContent   = '';
+      }
+
+      // 渲染选项（stagger）
+      var list = document.getElementById('options-list');
+      list.innerHTML = '';
+      for (var i = 0; i < q.options.length; i++) {
+        (function(opt, oi) {
+          var btn = document.createElement('button');
+          btn.className = 'option-btn';
+          btn.style.opacity   = '0';
+          btn.style.transform = 'translateY(9px)';
+          btn.innerHTML = '<span class="option-letter">' + opt.letter + '</span><span>' + opt.text + '</span>';
+          btn.onclick = function() { selectOption(opt, btn); };
+          list.appendChild(btn);
+          setTimeout(function() {
+            btn.style.transition = 'opacity 0.26s ease, transform 0.26s ease';
+            btn.style.opacity    = '1';
+            btn.style.transform  = 'translateY(0)';
+          }, 260 + oi * 55);  // 等打字机差不多完成后再出现
+        })(q.options[i], i);
+      }
+
+      updateScene(state.repairCount);
+    }
+
+    // ══════════════════════════════════════════════════════════
+    //  返回上一题
+    // ══════════════════════════════════════════════════════════
+    function goToPrev() {
+      if (state.current === 0) return;
+      if (state.repairCount > 0) state.repairCount--;
+      state.answers.pop();
+      state.current--;
+      _selectLocked = false;
+      renderQuestion(state.current);
+    }
+
+    // ══════════════════════════════════════════════════════════
+    //  选择选项
+    // ══════════════════════════════════════════════════════════
+    function selectOption(opt, clickedBtn) {
+      if (_selectLocked) return;
+      _selectLocked = true;
+
+      var allBtns = document.querySelectorAll('.option-btn');
+      for (var i = 0; i < allBtns.length; i++) allBtns[i].disabled = true;
+
+      // 1. 点击缩放
+      clickedBtn.classList.add('anim-tap');
+
+      setTimeout(function() {
+        clickedBtn.classList.remove('anim-tap');
+        clickedBtn.classList.add('anim-selected');
+
+        // 2. 记录答案
+        state.answers.push({ letter: opt.letter, main: opt.main, sub: opt.sub });
+        state.repairCount++;
+
+        // 3. 旁白气泡
+        var q   = QUESTIONS[state.current];
+        var nbText = (q.narrator && q.narrator[opt.main])
+                   ? q.narrator[opt.main]
+                   : (NARRATOR[opt.main] || NARRATOR[opt.sub] || '你做出了自己的选择。');
+        var nb = document.getElementById('narrator-bubble');
+        nb.classList.remove('show'); void nb.offsetHeight;
+        nb.textContent = '🌊 ' + nbText;
+        nb.classList.add('show');
+
+        // 4. 碎片弹跳
+        var fp = document.getElementById('frag-pill');
+        fp.textContent = '🧩 碎片 ' + state.answers.length + '/' + QUESTIONS.length;
+        fp.classList.remove('anim-pop'); void fp.offsetHeight;
+        fp.classList.add('anim-pop');
+        setTimeout(function() { fp.classList.remove('anim-pop'); }, 400);
+
+        // 5. 修复进度更新
+        var rPct = Math.round((state.repairCount / QUESTIONS.length) * 100);
+        document.getElementById('repair-fill').style.width = rPct + '%';
+        document.getElementById('repair-val').textContent  = state.repairCount + '/8';
+
+        // 6. 修复确认气泡
+        var rc = document.getElementById('repair-confirm');
+        rc.textContent = '🔨 修复完成：' + q.repairPart + '　　+1 小岛碎片';
+        rc.classList.remove('show'); void rc.offsetHeight;
+        rc.classList.add('show');
+
+        // 7. 更新小屋场景
+        updateScene(state.repairCount);
+
+        // 8. 进入下一题或结果页（停留 800ms）
+        setTimeout(function() {
+          _selectLocked = false;
+          state.current++;
+          if (state.current < QUESTIONS.length) {
+            renderQuestion(state.current);
+          } else {
+            showResult();
+          }
+        }, 800);
+      }, 130);
+    }
+
+    // ══════════════════════════════════════════════════════════
+    //  权重计算取前 4 标签
+    // ══════════════════════════════════════════════════════════
+    function calcTagScores() {
+      var scores = {};
+      for (var i = 0; i < state.answers.length; i++) {
+        var a = state.answers[i];
+        scores[a.main] = (scores[a.main] || 0) + 2;
+        scores[a.sub]  = (scores[a.sub]  || 0) + 1;
+      }
+      var arr = Object.keys(scores).map(function(k) { return { tag: k, score: scores[k] }; });
+      var prefer = ['稳定型','坦诚沟通型','清楚分寸型','现实落地型','有计划的距离型','被认真对待型','目标感型','陪伴感型','安全感需求型','确定感型'];
+      arr.sort(function(x, y) {
+        if (y.score !== x.score) return y.score - x.score;
+        var xi = prefer.indexOf(x.tag), yi = prefer.indexOf(y.tag);
+        if (xi === -1 && yi === -1) return 0;
+        if (xi === -1) return 1;
+        if (yi === -1) return -1;
+        return xi - yi;
+      });
+      return arr.slice(0, 4).map(function(o) { return o.tag; });
+    }
+
+    // ══════════════════════════════════════════════════════════
+    //  生成结果页
+    // ══════════════════════════════════════════════════════════
+    function showResult() {
+      var keywords = calcTagScores();
+
+      // 人格
+      var personality = null;
+      for (var i = 0; i < PERSONALITY_RULES.length; i++) {
+        var rule = PERSONALITY_RULES[i];
+        for (var j = 0; j < rule.trigger.length; j++) {
+          if (keywords.indexOf(rule.trigger[j]) !== -1) { personality = rule; break; }
+        }
+        if (personality) break;
+      }
+      if (!personality) personality = DEFAULT_PERSONALITY;
+
+      // 路线（双标签匹配，降级单标签）
+      var route = DEFAULT_ROUTE;
+      for (var ri = 0; ri < ROUTE_RULES.length; ri++) {
+        var rr = ROUTE_RULES[ri];
+        if (rr.tags.length === 1) {
+          if (keywords.indexOf(rr.tags[0]) !== -1) { route = rr; break; }
+        } else {
+          var hit = 0;
+          for (var rj = 0; rj < rr.tags.length; rj++) { if (keywords.indexOf(rr.tags[rj]) !== -1) hit++; }
+          if (hit >= 2) { route = rr; break; }
+        }
+      }
+      if (route === DEFAULT_ROUTE) {
+        for (var ri2 = 0; ri2 < ROUTE_RULES.length; ri2++) {
+          var rr2 = ROUTE_RULES[ri2];
+          for (var rj2 = 0; rj2 < rr2.tags.length; rj2++) {
+            if (keywords.indexOf(rr2.tags[rj2]) !== -1) { route = rr2; break; }
+          }
+          if (route !== DEFAULT_ROUTE) break;
+        }
+      }
+
+      // 幸运物
+      var lucky = DEFAULT_LUCKY;
+      for (var li = 0; li < LUCKY_RULES.length; li++) {
+        var lr = LUCKY_RULES[li];
+        for (var lj = 0; lj < lr.triggers.length; lj++) {
+          if (keywords.indexOf(lr.triggers[lj]) !== -1) { lucky = lr; break; }
+        }
+        if (lucky !== DEFAULT_LUCKY) break;
+      }
+
+      // 天气（答案字母码之和取模）
+      var csum = 0;
+      for (var ai = 0; ai < state.answers.length; ai++) csum += state.answers[ai].letter.charCodeAt(0);
+      var weather = WEATHERS[csum % WEATHERS.length];
+
+      // 聊聊小问题
+      var chatQs = null;
+      for (var ki = 0; ki < keywords.length; ki++) {
+        if (CHAT_MAP[keywords[ki]]) { chatQs = CHAT_MAP[keywords[ki]]; break; }
+      }
+      if (!chatQs) chatQs = DEFAULT_CHAT;
+
+      // 结果代码
+      var ansCode  = state.answers.map(function(a, idx) { return 'Q'+(idx+1)+a.letter; }).join('-');
+      var keyTxt   = keywords.map(function(t) { return TAG_SHORT[t] || t; }).join('/');
+      var resCode  = 'MOONHOUSE-' + state.nickname + '-' + ansCode + '-KEY' + keyTxt;
+
+      // ─── 填充 DOM ───
+      document.getElementById('res-emoji-row').textContent  = personality.emoji;
+      document.getElementById('res-nick-lbl').textContent   = state.nickname + ' 的月光岛档案';
+      document.getElementById('res-title').textContent      = personality.title;
+      document.getElementById('res-summary').textContent    = personality.summary;
+      document.getElementById('res-style').textContent      = personality.style;
+      document.getElementById('res-cherish').textContent    = personality.cherish;
+      document.getElementById('res-route-name').textContent = route.name;
+      document.getElementById('res-route-desc').textContent = route.desc;
+      document.getElementById('lucky-name').textContent     = lucky.name;
+      document.getElementById('weather-name').textContent   = weather.name;
+      document.getElementById('res-code').textContent       = resCode;
+
+      // 修复完成的小屋 emoji
+      var finalHouse = HOUSE_STAGES[8].house;
+      document.getElementById('res-house').textContent = finalHouse;
+
+      // 幸运物 & 天气 emoji（延迟弹出）
+      var luckyEl = document.getElementById('lucky-emoji');
+      luckyEl.textContent = lucky.emoji;
+      luckyEl.classList.remove('anim-lucky-pop');
+      void luckyEl.offsetHeight;
+      var weatherEl = document.getElementById('weather-emoji');
+      weatherEl.textContent = weather.emoji;
+
+      // 关键词 stagger
+      var kwWrap = document.getElementById('res-kw');
+      kwWrap.innerHTML = '';
+      keywords.forEach(function(t, ki2) {
+        var span = document.createElement('span');
+        span.className   = 'kw-tag';
+        span.textContent = TAG_SHORT[t] || t;
+        kwWrap.appendChild(span);
+        setTimeout(function() { span.classList.add('kw-in'); }, 350 + ki2 * 80);
+      });
+
+      // 聊聊问题
+      var chatEl = document.getElementById('chat-qs');
+      chatEl.innerHTML = '';
+      chatQs.forEach(function(q2, qi) {
+        var p = document.createElement('p');
+        p.className   = 'chat-q';
+        p.textContent = (qi+1) + '. ' + q2;
+        chatEl.appendChild(p);
+      });
+
+      // 代码区淡入
+      var cw = document.getElementById('code-box-wrap');
+      cw.classList.remove('anim-in'); void cw.offsetHeight;
+      cw.classList.add('anim-in');
+
+      // 幸运物弹出
+      setTimeout(function() { luckyEl.classList.add('anim-lucky-pop'); }, 550);
+
+      document.getElementById('copy-toast').classList.remove('show');
+
+      goToPage('page-result');
+    }
+
+    // ══════════════════════════════════════════════════════════
+    //  复制结果
+    // ══════════════════════════════════════════════════════════
+    function copyResult() {
+      var nick    = state.nickname;
+      var title   = document.getElementById('res-title').textContent;
+      var route   = document.getElementById('res-route-name').textContent;
+      var style   = document.getElementById('res-style').textContent;
+      var cherish = document.getElementById('res-cherish').textContent;
+      var lucky   = document.getElementById('lucky-emoji').textContent + ' ' + document.getElementById('lucky-name').textContent;
+      var weather = document.getElementById('weather-emoji').textContent + ' ' + document.getElementById('weather-name').textContent;
+      var code    = document.getElementById('res-code').textContent;
+
+      var kws = document.querySelectorAll('#res-kw .kw-tag');
+      var kwArr = []; for (var ki = 0; ki < kws.length; ki++) kwArr.push(kws[ki].textContent);
+
+      var chats = document.querySelectorAll('#chat-qs .chat-q');
+      var chArr = []; for (var ci = 0; ci < chats.length; ci++) chArr.push(chats[ci].textContent);
+
+      var txt =
+        '「月光岛小屋日记结果」\n' +
+        '昵称：' + nick + '\n' +
+        '人格：' + title + '\n' +
+        '路线：' + route + '\n' +
+        '关键词：' + kwArr.join('、') + '\n' +
+        '相处方式：' + style + '\n' +
+        '需要被珍惜的地方：' + cherish + '\n' +
+        '幸运物：' + lucky + '\n' +
+        '天气：' + weather + '\n' +
+        '可以聊聊：' + chArr.join(' / ') + '\n' +
+        '结果代码：' + code;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(showCopyToast).catch(function() { fallbackCopy(txt); });
+      } else { fallbackCopy(txt); }
+    }
+
+    function fallbackCopy(txt) {
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      try { document.execCommand('copy'); showCopyToast(); }
+      catch(e) { alert('自动复制失败，请长按结果代码区域手动复制。'); }
+      document.body.removeChild(ta);
+    }
+
+    function showCopyToast() {
+      var t = document.getElementById('copy-toast');
+      t.classList.remove('show'); void t.offsetHeight;
+      t.classList.add('show');
+      setTimeout(function() { t.classList.remove('show'); }, 2900);
+    }
+
+    // ══════════════════════════════════════════════════════════
+    //  重新开始
+    // ══════════════════════════════════════════════════════════
+    function restartGame() {
+      _selectLocked = false;
+      document.getElementById('input-name').value = '';
+      state.nickname = ''; state.current = 0; state.answers = []; state.repairCount = 0;
+      goToPage('page-intro');
+    }
+  </script>
+</body>
+</html>
